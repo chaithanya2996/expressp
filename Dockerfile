@@ -1,19 +1,15 @@
-# use official Node.js LTS version as the base image
-FROM node:22-alpine
-
-# set working directory inside the container
+# Stage 1: Build the application
+FROM node:22-alpine AS builder
 WORKDIR /app
-
-# copy all package.json files in the working directory
 COPY package*.json ./
-
-# install dependencies
 RUN npm install
-
-# copy the rest of the application code
 COPY . .
 
+# Stage 2: Create the final image
+FROM node:22-alpine AS final
+WORKDIR /app
+COPY --from=builder /app /app/
+EXPOSE 3000
 ENV PORT=3000
+CMD [ "node", "index.js" ]
 
-# CMD to start the application ["npm", "start"]
-CMD ["node", "index.js"]
